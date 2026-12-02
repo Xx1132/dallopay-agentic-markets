@@ -25,3 +25,47 @@ Run `node --test test/uniswap.test.mjs` to verify routing, ABI encoding, caps, e
 A pre-event read-only probe against the two Base RPC endpoints returned four pool quotes for exactly 1 USDC. Both selected the 0.01% pool at `597097370344975` wei WETH, with a 50-basis-point ceiling of `600082857196700` wei. The observed blocks were `0x3e3e37f` (mainnet.base.org) and `0x3e3e3b7` (base-rpc.publicnode.com). This historical quote has expired. The probe used only JSON-RPC reads.
 
 [Uniswap Base deployments](https://developers.uniswap.org/docs/protocols/v3/deployments/v3-base-deployments) · [QuoterV2 ABI](https://github.com/Uniswap/swap-router-contracts/blob/main/contracts/interfaces/IQuoterV2.sol) · [SwapRouter02 swap ABI](https://github.com/Uniswap/swap-router-contracts/blob/main/contracts/interfaces/IV3SwapRouter.sol) · [Deadline-aware multicall interface](https://github.com/Uniswap/swap-router-contracts/blob/main/contracts/interfaces/IMulticallExtended.sol) · [Circle USDC addresses](https://developers.circle.com/stablecoins/usdc-contract-addresses)
+
+## Execute and verify on a private Base fork
+
+With Node 22+ and Foundry installed, start an isolated fork in one terminal. The example uses Anvil's first default development account, which receives test ETH at startup.
+
+```sh
+anvil --fork-url https://mainnet.base.org --chain-id 8453 --host 127.0.0.1 --port 8545
+```
+
+From the repository root in a second terminal, confirm the client, then wrap test ETH and explicitly approve the bounded WETH amount. These commands target the local fork. If the public fork RPC rate-limits, substitute a Base provider you control in the Anvil startup command.
+
+```sh
+FORK=http://127.0.0.1:8545
+ACCOUNT=0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266
+WETH=0x4200000000000000000000000000000000000006
+ROUTER=0x2626664c2603336E57B271c5C0b26F421741e481
+cast rpc --rpc-url "$FORK" web3_clientVersion
+cast send --rpc-url "$FORK" --unlocked --from "$ACCOUNT" --value 0.01ether "$WETH" 'deposit()'
+cast send --rpc-url "$FORK" --unlocked --from "$ACCOUNT" "$WETH" 'approve(address,uint256)' "$ROUTER" 10000000000000000
+node src/swap-wallet.mjs submit ./local-invoice-1.json 1000000 10000000000000000
+node src/swap-wallet.mjs check ./local-invoice-1.json
+```
+
+Use one journal per intended payment. The CLI connects only to Anvil at `127.0.0.1:8545`, checks chain ID 8453, requests a fresh quote and prompts the local node's unlocked account through `eth_sendTransaction`. The submit command itself authorizes this fork transaction. Before the wallet call, the CLI claims the journal with exclusive creation. Repeating submit for that journal stops before sending a second transaction.
+
+The `check` command performs reads. It verifies the mined transaction's sender, router, calldata, value and receipt identity, followed by an exact native USDC Transfer event to the signing account. A confirmed result describes inclusion in a Base block (or a private fork block when using this CLI). Keep private-fork transaction hashes labeled as local. Hedera payment and audit evidence are separate.
+
+A wallet disconnect after broadcast may leave the intent unresolved. Recover the hash from wallet activity and run `node src/swap-wallet.mjs check ./local-invoice-1.json <hash>`. A missing receipt remains submitted. A reverted router call returns reverted. The caller should refresh the local fork tip with `cast rpc --rpc-url "$FORK" evm_mine` before requesting a new quote after leaving the fork idle.
+
+## Use an external EIP-1193 wallet
+
+A wallet application can call `executeApprovedSwap` from the user's explicit confirmation action. Supply the connected provider, the approval's expected account, the server-issued quote and `confirmed: true`. Implement `reserveIntent(draft)` as a durable create-if-absent operation keyed to that invoice. Persist the returned hash and pass the recorded submission to `reconcileSwap` for receipt verification. The module uses the signing account as the USDC recipient, verifies WETH balance and allowance against the cap, and leaves token approval to the user. The external wallet presents the final signing request. The local HTTP demo never invokes this wallet path automatically.
+
+### Observed local-fork execution
+
+The CLI ran against Anvil 1.7.1 seeded from Base block `0x3e3ef23` through a read-only RPC. A development account wrapped 0.01 fork ETH and approved 0.01 fork WETH. The router call delivered exactly 1 USDC equivalent on the fork with a maximum input of `600081385361863` wei. The reconciliation command returned `confirmed` and verified the recipient and amount in transfer log `0x0`.
+
+| Local-fork evidence | Value |
+|---|---|
+| Transaction | `0xf78d354a071893f4a647e943790b2ea08c1b8528c74585e4ce4ef9a618157b0a` |
+| Mined fork block | `0x3e3ef26` |
+| Mined fork block hash | `0x4a1308e2eb59c99943d966f4407f130b7e2036b7e2bd6246d265d5e54043daba` |
+
+Re-running the example creates a new local transaction and receipt. These hashes belong exclusively to the private fork.

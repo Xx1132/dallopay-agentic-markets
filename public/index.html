@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#143f31">
+  <title>Purchase desk · DalloPay Agentic Markets Rail</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" type="module"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to purchase desk</a>
+  <header class="shell">
+    <div class="shell-inner">
+      <a class="brand" href="#main" aria-label="DalloPay purchase desk"><span class="brand-mark" aria-hidden="true">d</span>DalloPay</a>
+      <span class="brand-divider"></span><span class="product">Agentic Markets Rail</span>
+      <span id="connection" class="connection" role="status">Connecting</span>
+    </div>
+  </header>
+  <main id="main">
+    <div class="page-head"><div><h1>Purchase desk</h1><p>Give the agent a task. Compare its quotes, review its spending decision, and trace the payment.</p></div></div>
+    <p id="notice" role="status" aria-live="polite" hidden></p>
+
+    <div class="workspace">
+      <div class="primary">
+        <section class="panel composer" aria-labelledby="request-title">
+          <div class="section-head"><h2 id="request-title">Purchase request</h2><span id="planner" class="subtle"></span></div>
+          <form id="request-form">
+            <label for="goal">What should the agent buy?</label>
+            <textarea id="goal" name="goal" rows="2" maxlength="350" required>Transcribe a podcast</textarea>
+            <div class="examples" aria-label="Example purchase requests">
+              <button type="button" data-goal="Transcribe a podcast" data-cap="5">Podcast transcript</button>
+              <button type="button" data-goal="Translate a document" data-cap="20">Document translation</button>
+              <button type="button" data-goal="Render a film" data-cap="40">Over-limit render</button>
+            </div>
+            <div id="live-agent-access" hidden><label for="agent-key">Testnet agent token</label><input id="agent-key" type="password" autocomplete="off" spellcheck="false"></div>
+            <label class="checkbox-row" for="automatic"><input id="automatic" type="checkbox"> Settle automatically when policy permits</label>
+            <label class="checkbox-row optional-funding" id="preflight-choice" for="preflight" hidden><input id="preflight" type="checkbox"> Require a live Uniswap quote before automatic settlement</label>
+            <div class="form-bar"><div class="budget"><label for="budget">Maximum price</label><div class="money-field"><input id="budget" type="text" inputmode="decimal" autocomplete="off" value="5" required pattern="[0-9]+([.][0-9]{1,6})?"><span>USDC</span></div></div><button class="primary-action" id="run" type="submit" disabled>Run agent <span aria-hidden="true">→</span></button></div>
+          </form>
+        </section>
+
+        <section class="panel result" aria-labelledby="decision-title">
+          <div class="section-head"><h2 id="decision-title">Agent decision</h2><span id="state-badge" class="badge neutral">No request</span></div>
+          <div id="result-body"><p class="empty">Run a purchase request to see vendor quotes and the policy decision.</p></div>
+          <div id="approval-panel" class="action-box" hidden>
+            <label for="approval-key">Operator approval token</label>
+            <input id="approval-key" type="password" autocomplete="off" spellcheck="false">
+            <p id="demo-token-help" class="meta" hidden>Local demonstration only. <button type="button" id="use-demo" class="text-action">Use demo operator token</button></p>
+            <div class="actions"><button type="button" class="primary-action" id="approve">Approve purchase</button><button type="button" class="secondary-action" id="reject">Reject</button></div>
+          </div>
+          <div id="settle-panel" class="action-box" hidden>
+            <p id="settle-note" class="meta"></p>
+            <label class="checkbox-row" id="settle-preflight-choice" for="settle-preflight"><input id="settle-preflight" type="checkbox"> Require a live Uniswap quote before settling</label><button type="button" id="settle" class="primary-action">Settle purchase</button>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="fund-title">
+          <div class="section-head"><h2 id="fund-title">Funding quote</h2><span class="badge neutral">Uniswap</span></div>
+          <p class="support">Request a live conversion quote for the selected order. The resulting swap is unsigned. Hedera settlement uses a separately funded balance.</p>
+          <button id="quote" type="button" class="secondary-action" disabled>Fetch live quote <span aria-hidden="true">↗</span></button>
+          <div id="quote-result" aria-live="polite"></div>
+        </section>
+
+        <section class="panel" aria-labelledby="evidence-title">
+          <div class="section-head"><h2 id="evidence-title">Settlement evidence</h2><span class="badge neutral" id="audit-network">Hedera</span></div>
+          <div id="evidence"><p class="empty">The receipt and event history will appear here.</p></div>
+        </section>
+      </div>
+      <aside class="secondary">
+        <section class="policy-card" aria-labelledby="policy-title">
+          <div class="policy-heading"><span class="signal" aria-hidden="true"></span><h2 id="policy-title">Spending policy</h2></div>
+          <p>Limits applied to each agent request.</p>
+          <dl class="limits">
+            <div><dt>Automatic approval</dt><dd id="auto-limit">—</dd></div>
+            <div><dt>Per purchase</dt><dd id="order-limit">—</dd></div>
+            <div><dt>Daily allowance</dt><dd id="day-limit">—</dd></div>
+          </dl>
+          <div class="usage"><span>Spent <b id="spent">—</b></span><span>Reserved <b id="reserved">—</b></span></div>
+          <p class="policy-foot">Purchases above the automatic limit require an operator’s approval.</p>
+        </section>
+        <section class="panel history" aria-labelledby="history-title">
+          <div class="section-head"><h2 id="history-title">Recent requests</h2><button type="button" id="refresh" class="text-action">Refresh</button></div>
+          <div id="history"><p class="empty">No purchase requests yet.</p></div>
+        </section>
+      </aside>
+    </div>
+  </main>
+  <footer><span>DalloPay</span><span>Agentic Markets Rail</span></footer>
+</body>
+</html>

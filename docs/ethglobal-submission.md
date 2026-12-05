@@ -106,5 +106,5 @@ Evidence: read-only live quotes on Base mainnet, most recently through the MCP t
 - In-event compare: https://github.com/Xx1132/dallopay-agentic-markets/compare/23a2d8e...main
 - Continuity and AI disclosure: https://github.com/Xx1132/dallopay-agentic-markets/blob/main/docs/provenance.md
 - Demo script (2:45): https://github.com/Xx1132/dallopay-agentic-markets/blob/main/docs/demo.md
-- Demo video (2:53, 1080p, English narration, no music): https://drive.google.com/file/d/1__BPzhznRPehyOA9S4nq8zkS9anatobW/view?usp=drivesdk
+- Demo video (2:53, 1080p, English narration, no music, re-rendered in the DalloPay brand palette on 6 Dec): https://drive.google.com/file/d/1__BPzhznRPehyOA9S4nq8zkS9anatobW/view?usp=drivesdk
 - Uniswap integration feedback (prize requirement): [FEEDBACK.md](../FEEDBACK.md) · submitted to developers.uniswap.org/hackathon-feedback on 2026-12-06.

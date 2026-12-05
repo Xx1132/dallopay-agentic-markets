@@ -25,7 +25,7 @@ What is real and what is not:
 | Purchase desk, policy, approvals, MCP server | Runs locally. 45 automated tests pass. Settlement in the default mode is **simulated**. |
 | Uniswap quote on Base mainnet | **Read-only** live quote, for example 12 USDC at block `0x3f5a9b7` on 2026-12-05 through the MCP tool. |
 | Uniswap swap execution | Executed and reconciled on a **local fork** of Base only. No swap was sent to public Base. |
-| Hedera HTS payment and HCS audit message | Implemented and covered by tests. Live **read-only** check of the USDC token. **Testnet** payment: see the Hedera section below. |
+| Hedera HTS payment and HCS audit message | **Testnet**: one 3 USDC purchase settled through the MCP adapter on 2026-12-05, with its HCS audit message ([payment](https://hashscan.io/testnet/transaction/0.0.11746207-1796477801-565778489), [audit](https://hashscan.io/testnet/transaction/0.0.11746207-1796477807-806850313)). |
 | Catalog and vendors | Seeded demo data. No translation or transcript is delivered. No mainnet funds move, and there is no bridge between Base and Hedera. |
 
 ## How it's made
@@ -56,7 +56,13 @@ AI disclosure: the pre-event prototype was written with OpenAI Codex. The in-eve
 
 The desk settles approved purchases on Hedera testnet with Circle's USDC (`0.0.429274`). The HTS transfer's memo is `dallo:v1:<sha256>` over network, token, invoice, approval digest, payer, recipient, amount and topic. After the Mirror Node shows a successful transfer, the verifier checks the memo and both token legs to the exact micro-USDC amount. A separate HCS message records the invoice commitment, approval digest, transfer ID and consensus time, and is verified by topic, payer, bytes and sequence number. A SQLite journal fixes the transaction ID per invoice before submission, so retries, timeouts and restarts reconcile the same transaction instead of paying again. During the event, `scripts/hedera-testnet-setup.mjs` was added to prepare an operator (USDC association, HCS topic, demo merchant) and the MCP `settle_purchase` tool drives the same settlement path.
 
-Evidence: a live read-only check of the token (`npm run verify:hedera`: `0.0.429274`, USDC, 6 decimals, active). Testnet payment: **pending**. It needs a funded testnet operator account; when it runs, its HashScan transaction and HCS message links are recorded here.
+Evidence, Hedera testnet, 2026-12-05 (test tokens only): an MCP client requested a 3 USDC podcast transcript and settled it through `settle_purchase`.
+
+- HTS payment: https://hashscan.io/testnet/transaction/0.0.11746207-1796477801-565778489 (`SUCCESS`, memo `dallo:v1:823c942c…96be1`, −3 USDC from `0.0.11746207`, +3 USDC to `0.0.11746219`)
+- HCS audit message: https://hashscan.io/testnet/transaction/0.0.11746207-1796477807-806850313 (topic `0.0.11746218`, sequence 1; Mirror Node: https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11746218/messages/1)
+- Payer 20 → 17 USDC, merchant 0 → 3 USDC. The first settle call returned pending, later calls reconciled the same transaction ID.
+- Full record: https://github.com/Xx1132/dallopay-agentic-markets/blob/main/docs/hedera.md#testnet-run-during-the-event-december-5-2026
+- Also: live read-only token check (`npm run verify:hedera`: `0.0.429274`, USDC, 6 decimals, active).
 
 | Hedera code | Permalink |
 | --- | --- |

@@ -26,6 +26,23 @@ The memo `dallo:v1:<sha256>` commits to the network, token, invoice ID, approval
 
 ## Evidence for the pre-event prototype
 
-`node --test test/hedera.test.mjs` covers fixed transaction IDs across connections and restart, ambiguous/expired transactions, exact payment verification and an independently retried audit. With the pinned SDK installed, an additional offline test serializes both real transaction types. The public token metadata read ran successfully. A funded testnet transfer and HCS message remain unverified, so the repository includes no project payment transaction ID.
+`node --test test/hedera.test.mjs` covers fixed transaction IDs across connections and restart, ambiguous/expired transactions, exact payment verification and an independently retried audit. With the pinned SDK installed, an additional offline test serializes both real transaction types. The public token metadata read ran successfully. Before the event, a funded testnet transfer and HCS message had not run. The run below was made during the event.
+
+## Testnet run during the event (December 5, 2026)
+
+One purchase was settled on Hedera testnet through the MCP adapter added during the event. The official MCP TypeScript SDK client (1.32.2) called `request_purchase` and `settle_purchase` against the desk running with `npm run start:testnet`. The operator account was created that day from an ECDSA key generated on the operator's machine and funded by the Hedera portal faucet (10 test HBAR) and the Circle faucet (20 test USDC). `npm run setup:hedera` associated it with USDC and created the topic and the merchant.
+
+| Item | Value |
+| --- | --- |
+| Payer (operator) | [`0.0.11746207`](https://hashscan.io/testnet/account/0.0.11746207) |
+| Merchant | [`0.0.11746219`](https://hashscan.io/testnet/account/0.0.11746219) |
+| HCS audit topic | [`0.0.11746218`](https://hashscan.io/testnet/topic/0.0.11746218) |
+| Order | `9402a73d-0745-43b8-aa66-45eb6b371608`, request `hedera-testnet-mcp-001`: Ink Studio, 3 USDC, approved by policy (at most 5 USDC without a person) |
+| HTS payment | [`0.0.11746207@1796477801.565778489`](https://hashscan.io/testnet/transaction/0.0.11746207-1796477801-565778489), `SUCCESS`, consensus 2026-12-05 13:36:47 UTC. Memo `dallo:v1:823c942cf1d4bea01d89d33efb6fcc5f1ff312fce7488541c72b4c6ffe096be1`. Token `0.0.429274`: −3000000 from the payer, +3000000 to the merchant. |
+| HCS audit message | Sequence 1, consensus 2026-12-05 13:36:56 UTC, transaction [`0.0.11746207@1796477807.806850313`](https://hashscan.io/testnet/transaction/0.0.11746207-1796477807-806850313). [Message on the Mirror Node](https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11746218/messages/1): invoice commitment `823c942c…96be1`, approval digest `85e26f4b…ebbc`, transfer ID, amount `3000000`, recipient `0.0.11746219`. |
+| Balances (Mirror Node, before → after) | Payer 20 → 17 USDC. Merchant 0 → 3 USDC. |
+| Reconciliation | First `settle_purchase`: `settling`, payment `pending` (awaiting the consensus record). Second: `settled`, payment verified, audit `pending`. Third: audit `confirmed`. The same transaction ID was used throughout. |
+
+These are test tokens on a test network. No mainnet funds moved.
 
 [Circle USDC addresses](https://developers.circle.com/stablecoins/usdc-contract-addresses) · [Live testnet token metadata](https://testnet.mirrornode.hedera.com/api/v1/tokens/0.0.429274) · [Testnet Mirror Node API](https://testnet.mirrornode.hedera.com/api/v1/docs/) · [Hiero JavaScript SDK](https://github.com/hiero-ledger/hiero-sdk-js) · [Testnet account portal](https://portal.hedera.com/) · [Circle testnet faucet](https://faucet.circle.com/)

@@ -7,8 +7,11 @@
   "engines": { "node": ">=22.13.0" },
   "scripts": {
     "start": "node src/server.mjs",
+    "start:testnet": "node --env-file=.env src/server.mjs",
+    "mcp": "node src/mcp.mjs",
     "test": "node --test test/*.test.mjs",
-    "verify:hedera": "node src/hedera.mjs"
+    "verify:hedera": "node src/hedera.mjs",
+    "setup:hedera": "node --env-file=.env scripts/hedera-testnet-setup.mjs"
   },
   "optionalDependencies": {
     "@hashgraph/sdk": "2.71.1"
